@@ -1,0 +1,27 @@
+{
+  "RepositoryServer": "localhost",
+  "RepositoryDatabase": "AdminDB",
+  "ServerListFile": "C:\\temp\\PatchingServers.Validated.txt",
+  "LogRoot": "C:\\temp\\Logs",
+  "RetryCount": 0,
+  "RetryDelaySeconds": 5,
+  "CommandTimeoutSeconds": 30,
+  "SqlConnectionTimeoutSeconds": 5,
+  "ValidationTimeoutSeconds": 45,
+  "TrustServerCertificate": true,
+  "DatabaseMailProfile": "Production Database Mail",
+  "MailRecipients": "dba-team@company.com",
+  "RetentionDays": 90,
+  "MaxParallelServers": 5,
+  "ErrorLogLookbackHours": 24,
+  "ValidationTypes": [
+    "ServerStatus","SQLServices","WindowsServices","DatabaseStatus",
+    "FailedAgentJobs","MirroringStatus","LogShippingStatus","ReplicationJobs",
+    "AvailabilityGroupStatus","WindowsClusterStatus","SqlErrorLogSeverity",
+    "WindowsEventLog","SQLBuildVersion","WindowsPatchHistory"
+  ],
+  "AgentJobFailureLookbackMinutes": 30,
+  "WindowsEventLogLookbackMinutes": 30,
+  "WindowsPatchHistoryCount": 5,
+  "WindowsServices": ["ClusSvc","EventLog","LanmanServer","LanmanWorkstation","RpcSs","W32Time","Winmgmt"]
+}
