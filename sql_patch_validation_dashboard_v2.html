@@ -1,0 +1,184 @@
+
+<h2 class="sr-only">SQL Patch Validation Dashboard v2.0 — MAY2026-PROD-WAVE1 report showing 12 servers, 3 warnings, 0 errors</h2>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,sans-serif;font-size:13px;background:var(--color-background-tertiary);color:var(--color-text-primary)}
+.hdr{background:#1e3a5f;color:#fff;padding:16px 20px 12px;border-radius:var(--border-radius-lg) var(--border-radius-lg) 0 0}
+.hdr h1{font-size:15px;font-weight:500;margin-bottom:5px;letter-spacing:.01em}
+.hdr .meta{font-size:11px;opacity:.75;line-height:1.7}
+.ov{display:inline-block;padding:3px 12px;border-radius:10px;font-size:11px;font-weight:500}
+.ov-warn{background:#fef08a;color:#713f12}
+.ov-pass{background:#bbf7d0;color:#14532d}
+.ov-error{background:#fecaca;color:#7f1d1d}
+.metrics{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;padding:12px 20px;background:var(--color-background-primary);border-left:0.5px solid var(--color-border-tertiary);border-right:0.5px solid var(--color-border-tertiary)}
+.mc{text-align:center;padding:10px 4px;border-radius:var(--border-radius-md);background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary)}
+.mc .v{font-size:22px;font-weight:500;display:block;line-height:1.1}
+.mc .l{font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:var(--color-text-secondary);margin-top:2px}
+.mc.pass{border-color:#86efac}.mc.pass .v{color:#15803d}
+.mc.warn{border-color:#fde047}.mc.warn .v{color:#a16207}
+.mc.error{border-color:#fca5a5}.mc.error .v{color:#b91c1c}
+.mc.info{border-color:#93c5fd}.mc.info .v{color:#1d4ed8}
+.mc.dev{border-color:#d8b4fe}.mc.dev .v{color:#7e22ce}
+.body{padding:12px 20px 20px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-top:none;border-radius:0 0 var(--border-radius-lg) var(--border-radius-lg)}
+.sec-title{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary);padding-bottom:6px;margin:14px 0 10px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead th{background:var(--color-background-secondary);padding:7px 10px;text-align:left;font-weight:500;font-size:11px;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary)}
+thead th.num{text-align:center}
+tbody td{padding:6px 10px;border-bottom:0.5px solid var(--color-border-tertiary);vertical-align:top}
+tbody td.num{text-align:center}
+tbody td.val{font-family:var(--font-mono);font-size:11px;color:var(--color-text-secondary);max-width:180px;word-break:break-word}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--color-background-secondary)}
+.bdg{display:inline-block;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:500;white-space:nowrap}
+.bdg-pass{background:#dcfce7;color:#15803d}
+.bdg-warn{background:#fef9c3;color:#92400e}
+.bdg-error{background:#fee2e2;color:#991b1b}
+.bdg-info{background:#dbeafe;color:#1e40af}
+.ok-banner{background:var(--color-background-secondary);border:0.5px solid #86efac;border-radius:var(--border-radius-md);padding:12px 16px;color:#15803d;font-size:12px;text-align:center;font-weight:500}
+.run-row{display:flex;gap:24px;flex-wrap:wrap;margin-bottom:4px}
+.run-item{font-size:11px;color:var(--color-text-secondary)}.run-item b{color:var(--color-text-primary);font-weight:500}
+.tabs{display:flex;gap:0;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:12px}
+.tab{padding:6px 14px;font-size:12px;cursor:pointer;color:var(--color-text-secondary);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.active{color:var(--color-text-primary);border-bottom:2px solid #1e3a5f;font-weight:500}
+.tab:hover{color:var(--color-text-primary)}
+#pane-summary{display:block}#pane-deviations{display:none}#pane-servers{display:none}
+</style>
+
+<div class="hdr">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start">
+    <div>
+      <h1><i class="ti ti-clipboard-check" aria-hidden="true" style="font-size:15px;margin-right:6px;vertical-align:-1px"></i>SQL Patch Validation Report</h1>
+      <div class="run-row" style="margin-top:4px">
+        <div class="run-item"><b>Batch:</b> MAY2026-PROD-WAVE1</div>
+        <div class="run-item"><b>PRE Run:</b> #1010 &nbsp;2026-05-27 08:45</div>
+        <div class="run-item"><b>POST Run:</b> #1011 &nbsp;2026-05-27 14:20</div>
+      </div>
+      <div class="run-row" style="margin-top:2px">
+        <div class="run-item"><b>PRE by:</b> DOMAIN\dba_ops</div>
+        <div class="run-item"><b>POST by:</b> DOMAIN\dba_ops</div>
+        <div class="run-item"><b>Host:</b> DBA-JUMP01</div>
+      </div>
+    </div>
+    <div style="text-align:right;padding-top:2px">
+      <div style="font-size:9px;opacity:.6;margin-bottom:3px;text-transform:uppercase;letter-spacing:.05em">Overall</div>
+      <span class="ov ov-warn">Warnings found</span>
+    </div>
+  </div>
+</div>
+
+<div class="metrics">
+  <div class="mc"><span class="v">12</span><span class="l">Servers</span></div>
+  <div class="mc"><span class="v">266</span><span class="l">Checks</span></div>
+  <div class="mc pass"><span class="v">249</span><span class="l">Pass</span></div>
+  <div class="mc warn"><span class="v">8</span><span class="l">Warn</span></div>
+  <div class="mc error"><span class="v">0</span><span class="l">Error</span></div>
+  <div class="mc info"><span class="v">74</span><span class="l">Info</span></div>
+  <div class="mc dev"><span class="v">5</span><span class="l">Deviations</span></div>
+</div>
+
+<div class="body">
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('summary',this)">Summary</div>
+    <div class="tab" onclick="showTab('deviations',this)">Deviations &amp; warnings <span class="bdg bdg-warn" style="margin-left:4px">5</span></div>
+    <div class="tab" onclick="showTab('servers',this)">Servers</div>
+  </div>
+
+  <div id="pane-summary">
+    <table>
+      <thead><tr>
+        <th>Validation type</th>
+        <th class="num">Total</th>
+        <th class="num">Pass</th>
+        <th class="num">Warn</th>
+        <th class="num">Error</th>
+        <th class="num">Info</th>
+        <th class="num">Deviations</th>
+      </tr></thead>
+      <tbody>
+        <tr><td>AvailabilityGroupStatus</td><td class="num">24</td><td class="num">22</td><td class="num">0</td><td class="num">0</td><td class="num" style="color:#1d4ed8">2</td><td class="num" style="color:#9ca3af">0</td></tr>
+        <tr><td>DatabaseStatus</td><td class="num">156</td><td class="num">154</td><td class="num"><span class="bdg bdg-warn">2</span></td><td class="num">0</td><td class="num">0</td><td class="num"><span class="bdg bdg-warn">2</span></td></tr>
+        <tr><td>FailedAgentJobs</td><td class="num">12</td><td class="num">11</td><td class="num"><span class="bdg bdg-warn">1</span></td><td class="num">0</td><td class="num">0</td><td class="num"><span class="bdg bdg-warn">1</span></td></tr>
+        <tr><td>LogShippingStatus</td><td class="num">6</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num" style="color:#1d4ed8">6</td><td class="num" style="color:#9ca3af">0</td></tr>
+        <tr><td>ReplicationJobs</td><td class="num">4</td><td class="num">4</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num" style="color:#9ca3af">0</td></tr>
+        <tr><td>SQLBuildVersion</td><td class="num">12</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num" style="color:#1d4ed8">12</td><td class="num"><span class="bdg bdg-warn">2</span></td></tr>
+        <tr><td>ServerStatus</td><td class="num">12</td><td class="num">12</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num" style="color:#9ca3af">0</td></tr>
+        <tr><td>SQLServices</td><td class="num">40</td><td class="num">40</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num" style="color:#9ca3af">0</td></tr>
+        <tr><td>WindowsEventLog</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num" style="color:#9ca3af">0</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div id="pane-deviations">
+    <table>
+      <thead><tr>
+        <th>Server</th><th>Validation type</th><th>Result</th><th>Deviation</th><th>PRE value</th><th>POST value</th><th>Status</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td>SQL03</td><td>DatabaseStatus</td><td>AppDB_Archive</td>
+          <td><span class="bdg bdg-warn">VALUE_CHANGED</span></td>
+          <td class="val">ONLINE</td><td class="val">RECOVERY_PENDING</td>
+          <td><span class="bdg bdg-warn">WARN</span></td>
+        </tr>
+        <tr>
+          <td>SQL07</td><td>DatabaseStatus</td><td>ReportingDB</td>
+          <td><span class="bdg bdg-warn">VALUE_CHANGED</span></td>
+          <td class="val">ONLINE</td><td class="val">RESTORING</td>
+          <td><span class="bdg bdg-warn">WARN</span></td>
+        </tr>
+        <tr>
+          <td>SQL05</td><td>FailedAgentJobs</td><td>DBA_Backup_Verify</td>
+          <td><span class="bdg bdg-warn">NEW_IN_POST</span></td>
+          <td class="val">—</td><td class="val">Job failed. Step 1: backup verify returned error code 1</td>
+          <td><span class="bdg bdg-warn">WARN</span></td>
+        </tr>
+        <tr>
+          <td>SQL02</td><td>SQLBuildVersion</td><td>SQLBuild</td>
+          <td><span class="bdg bdg-info">VALUE_CHANGED</span></td>
+          <td class="val">15.0.4312.2 RTM CU20</td><td class="val">15.0.4385.2 RTM CU23</td>
+          <td><span class="bdg bdg-info">INFO</span></td>
+        </tr>
+        <tr>
+          <td>SQL09</td><td>SQLBuildVersion</td><td>SQLBuild</td>
+          <td><span class="bdg bdg-info">VALUE_CHANGED</span></td>
+          <td class="val">15.0.4312.2 RTM CU20</td><td class="val">15.0.4385.2 RTM CU23</td>
+          <td><span class="bdg bdg-info">INFO</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div id="pane-servers">
+    <table>
+      <thead><tr>
+        <th>Server</th><th>SQL version (POST)</th><th>Status</th><th class="num">Checks</th><th class="num">Warn</th><th>Notes</th>
+      </tr></thead>
+      <tbody>
+        <tr><td>SQL01</td><td class="val">15.0.4385.2 CU23</td><td><span class="bdg bdg-pass">PASS</span></td><td class="num">23</td><td class="num">0</td><td style="color:var(--color-text-secondary);font-size:11px">All clean</td></tr>
+        <tr><td>SQL02</td><td class="val">15.0.4385.2 CU23</td><td><span class="bdg bdg-info">INFO</span></td><td class="num">23</td><td class="num">0</td><td style="color:var(--color-text-secondary);font-size:11px">Build updated CU20→CU23</td></tr>
+        <tr><td>SQL03</td><td class="val">15.0.4385.2 CU23</td><td><span class="bdg bdg-warn">WARN</span></td><td class="num">24</td><td class="num">1</td><td style="color:var(--color-text-secondary);font-size:11px">AppDB_Archive in RECOVERY_PENDING</td></tr>
+        <tr><td>SQL04</td><td class="val">15.0.4385.2 CU23</td><td><span class="bdg bdg-pass">PASS</span></td><td class="num">23</td><td class="num">0</td><td style="color:var(--color-text-secondary);font-size:11px">All clean</td></tr>
+        <tr><td>SQL05</td><td class="val">15.0.4385.2 CU23</td><td><span class="bdg bdg-warn">WARN</span></td><td class="num">23</td><td class="num">1</td><td style="color:var(--color-text-secondary);font-size:11px">DBA_Backup_Verify job failed post-patch</td></tr>
+        <tr><td>SQL06</td><td class="val">15.0.4385.2 CU23</td><td><span class="bdg bdg-pass">PASS</span></td><td class="num">23</td><td class="num">0</td><td style="color:var(--color-text-secondary);font-size:11px">All clean</td></tr>
+        <tr><td>SQL07</td><td class="val">15.0.4385.2 CU23</td><td><span class="bdg bdg-warn">WARN</span></td><td class="num">24</td><td class="num">1</td><td style="color:var(--color-text-secondary);font-size:11px">ReportingDB in RESTORING</td></tr>
+        <tr><td>SQL08</td><td class="val">15.0.4385.2 CU23</td><td><span class="bdg bdg-pass">PASS</span></td><td class="num">23</td><td class="num">0</td><td style="color:var(--color-text-secondary);font-size:11px">All clean</td></tr>
+        <tr><td>SQL09</td><td class="val">15.0.4385.2 CU23</td><td><span class="bdg bdg-info">INFO</span></td><td class="num">23</td><td class="num">0</td><td style="color:var(--color-text-secondary);font-size:11px">Build updated CU20→CU23</td></tr>
+        <tr><td>SQL10</td><td class="val">15.0.4385.2 CU23</td><td><span class="bdg bdg-pass">PASS</span></td><td class="num">23</td><td class="num">0</td><td style="color:var(--color-text-secondary);font-size:11px">All clean</td></tr>
+        <tr><td>SQL11</td><td class="val">15.0.4385.2 CU23</td><td><span class="bdg bdg-pass">PASS</span></td><td class="num">23</td><td class="num">0</td><td style="color:var(--color-text-secondary);font-size:11px">All clean</td></tr>
+        <tr><td>SQL12\INST1</td><td class="val">14.0.3460.9 CU31</td><td><span class="bdg bdg-pass">PASS</span></td><td class="num">23</td><td class="num">0</td><td style="color:var(--color-text-secondary);font-size:11px">SQL 2017 instance — all clean</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+function showTab(name, el) {
+  document.getElementById('pane-summary').style.display = 'none';
+  document.getElementById('pane-deviations').style.display = 'none';
+  document.getElementById('pane-servers').style.display = 'none';
+  document.getElementById('pane-' + name).style.display = 'block';
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+</script>
