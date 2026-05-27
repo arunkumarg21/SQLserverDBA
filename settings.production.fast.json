@@ -12,15 +12,27 @@
   "DatabaseMailProfile": "Production Database Mail",
   "MailRecipients": "dba-team@company.com",
   "RetentionDays": 90,
-  "MaxParallelServers": 5,
-  "ErrorLogLookbackHours": 24,
-  "ValidationTypes": [
-    "ServerStatus","DatabaseStatus","FailedAgentJobs",
-    "AvailabilityGroupStatus","LogShippingStatus","ReplicationJobs",
-    "SQLBuildVersion","WindowsPatchHistory"
-  ],
-  "AgentJobFailureLookbackMinutes": 30,
+  "AgentJobFailureLookbackMinutes": 60,
   "WindowsEventLogLookbackMinutes": 60,
-  "WindowsPatchHistoryCount": 5,
-  "WindowsServices": ["ClusSvc","EventLog","LanmanServer","LanmanWorkstation","RpcSs","W32Time","Winmgmt"]
+  "ErrorLogLookbackHours": 1,
+  "WindowsPatchHistoryCount": 1,
+  "ValidationTypes": [
+    "ServerStatus",
+    "DatabaseStatus",
+    "FailedAgentJobs",
+    "AvailabilityGroupStatus",
+    "LogShippingStatus",
+    "ReplicationJobs",
+    "SQLBuildVersion",
+    "WindowsPatchHistory"
+  ],
+  "WindowsServices": [
+    "ClusSvc",
+    "EventLog",
+    "LanmanServer",
+    "LanmanWorkstation",
+    "RpcSs",
+    "W32Time",
+    "Winmgmt"
+  ]
 }
