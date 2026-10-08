@@ -1,0 +1,398 @@
+Yes. Let's make it copy-ready so you can directly create the Excel file and then build the Power Automate flow.
+GDS-DBA Alert Monitoring — POC
+Your existing architecture stays:
+OUTLOOK
+   ↓
+POWER AUTOMATE
+   ↓
+EXCEL SERVER INVENTORY
+   ↓
+ALERT CLASSIFICATION
+   ↓
+TEAMS
+   ├── Incident Alerts
+   ├── Job-Maintenance Alerts
+   └── Disk Space Alerts
+
+1. Create Excel file
+Create:
+GDS_DBA_Alert_Inventory.xlsx
+Store it in OneDrive for Business or SharePoint.
+Create an Excel table named:
+ServerInventory
+Copy these columns:
+ServerName
+FQDN
+Environment
+Application
+SQLInstance
+SQLVersion
+SQLEdition
+AGName
+Criticality
+DBAOwner
+TeamsChannel
+Active
+LastInventoryDate
+
+Example:
+ServerName	FQDN	Environment	Application	SQLInstance	SQLVersion	SQLEdition	AGName	Criticality	DBAOwner	TeamsChannel	Active	LastInventoryDate
+US01PC1EDMSQL01	US01PC1EDMSQL01.domain.com	PROD	Application-1	MSSQLSERVER	2022	Enterprise	AG01	P1	GDSDB	Incident Alerts	Yes	08-Oct-2026
+SQLPROD02	SQLPROD02.domain.com	PROD	Application-2	MSSQLSERVER	2019	Enterprise	AG01	P1	GDSDB	Incident Alerts	Yes	08-Oct-2026
+SQLTEST01	SQLTEST01.domain.com	TEST	Application-3	MSSQLSERVER	2022	Standard		P2	GDSDB	Job-Maintenance Alerts	Yes	08-Oct-2026
+
+
+For your actual environment, replace these sample servers with your inventory.
+2. Create second Excel table — Alert Rules
+Same Excel file.
+Create another sheet:
+AlertRules
+Create Excel table:
+AlertRules
+Columns:
+RuleID
+Keyword
+Category
+Severity
+TeamsChannel
+Runbook
+Active
+
+Copy this:
+RuleID	Keyword	Category	Severity	TeamsChannel	Runbook	Active
+1	Disk Space	DISK_SPACE	P1	Disk Space Alerts	Drive Space Runbook	Yes
+2	Drive Space	DISK_SPACE	P1	Disk Space Alerts	Drive Space Runbook	Yes
+3	Free Space	DISK_SPACE	P1	Disk Space Alerts	Drive Space Runbook	Yes
+4	Log File Full	SQL_LOG	P1	Incident Alerts	SQL Log Runbook	Yes
+5	Transaction Log	SQL_LOG	P1	Incident Alerts	SQL Log Runbook	Yes
+6	TempDB	TEMPDB	P1	Incident Alerts	TempDB Runbook	Yes
+7	Backup Failed	BACKUP	P1	Incident Alerts	Backup Runbook	Yes
+8	Job Failed	SQL_AGENT	P2	Job-Maintenance Alerts	SQL Job Runbook	Yes
+9	Job Failure	SQL_AGENT	P2	Job-Maintenance Alerts	SQL Job Runbook	Yes
+10	Index Job	INDEX	P2	Job-Maintenance Alerts	Index Runbook	Yes
+11	Index History	INDEX	P2	Job-Maintenance Alerts	Index Runbook	Yes
+12	Blocking	BLOCKING	P2	Incident Alerts	Blocking Runbook	Yes
+13	Deadlock	DEADLOCK	P1	Incident Alerts	Deadlock Runbook	Yes
+14	AlwaysOn	ALWAYS_ON	P1	Incident Alerts	AG Runbook	Yes
+15	Synchronization	ALWAYS_ON	P1	Incident Alerts	AG Runbook	Yes
+
+
+3. Third table — Routing
+Create sheet:
+Routing
+Table name:
+AlertRouting
+Columns:
+Environment
+Category
+Severity
+TeamsChannel
+MentionRequired
+Active
+
+Copy:
+Environment	Category	Severity	TeamsChannel	MentionRequired	Active
+PROD	DISK_SPACE	P1	Disk Space Alerts	Yes	Yes
+PROD	SQL_LOG	P1	Incident Alerts	Yes	Yes
+PROD	TEMPDB	P1	Incident Alerts	Yes	Yes
+PROD	BACKUP	P1	Incident Alerts	Yes	Yes
+PROD	SQL_AGENT	P2	Job-Maintenance Alerts	Yes	Yes
+PROD	INDEX	P2	Job-Maintenance Alerts	Yes	Yes
+PROD	BLOCKING	P2	Incident Alerts	Yes	Yes
+PROD	DEADLOCK	P1	Incident Alerts	Yes	Yes
+PROD	ALWAYS_ON	P1	Incident Alerts	Yes	Yes
+TEST	DISK_SPACE	P2	Disk Space Alerts	No	Yes
+TEST	SQL_AGENT	P2	Job-Maintenance Alerts	No	Yes
+DEV	DISK_SPACE	P3	Disk Space Alerts	No	Yes
+DEV	SQL_AGENT	P3	Job-Maintenance Alerts	No	Yes
+
+
+4. Fourth table — Incident History
+Create sheet:
+IncidentHistory
+Table:
+IncidentHistory
+Columns:
+IncidentID
+AlertTime
+ServerName
+Environment
+Category
+Severity
+Drive
+DatabaseName
+AlertSubject
+AlertSource
+Status
+RootCause
+ImmediateAction
+PermanentFix
+AssignedTo
+ResolvedTime
+
+Initially leave it empty.
+Later Power Automate will write incidents into this table.
+5. Your Power Automate flow
+Don't delete your existing flow.
+Your current flow is:
+When a new email arrives
+       ↓
+Drive/Disk Space Condition
+       ↓
+Failed for Job
+       ↓
+Index Job History Report
+
+We'll gradually improve it.
+New target flow
+When a new email arrives
+          ↓
+Extract email subject/body
+          ↓
+Identify Server
+          ↓
+Lookup ServerInventory
+          ↓
+Classify Alert
+          ↓
+Determine Severity
+          ↓
+Lookup Routing
+          ↓
+Post to Teams
+          ↓
+Write IncidentHistory
+
+6. Step 1 — Outlook trigger
+Keep:
+When a new email arrives (V3)
+Initially keep your existing mailbox/folder filtering.
+Don't change too much at once.
+7. Step 2 — Extract server
+For your current SentryOne emails, identify exactly where the server appears.
+Your screenshot shows:
+SQL Server Job System:
+'...'
+completed on
+\\US01PC1EDMSQL01
+
+So we want Power Automate to eventually produce:
+ServerName = US01PC1EDMSQL01
+
+For different SentryOne email formats, we may need different extraction rules.
+This is the one part I recommend testing with your real email before we build the expression.
+8. Step 3 — Server Inventory lookup
+Add:
+Excel Online (Business)
+Action:
+List rows present in a table
+Select:
+Location: OneDrive for Business / SharePoint
+File: GDS_DBA_Alert_Inventory.xlsx
+Table: ServerInventory
+
+Then filter the returned rows against:
+ServerName = extracted ServerName
+
+The result gives Power Automate:
+Environment
+Application
+SQLInstance
+SQLVersion
+AGName
+Criticality
+DBAOwner
+TeamsChannel
+
+9. Step 4 — Alert classification
+Use your existing conditions initially.
+For example:
+If Subject/Body contains:
+"Disk Space"
+        ↓
+Category = DISK_SPACE
+
+Otherwise:
+If Subject/Body contains:
+"Job Failed"
+        ↓
+Category = SQL_AGENT
+
+Otherwise:
+If Subject/Body contains:
+"Index"
+        ↓
+Category = INDEX
+
+Later we can replace these with the AlertRules table so you don't have a huge condition tree.
+10. Step 5 — Severity
+For now:
+DISK_SPACE → P1
+SQL_LOG → P1
+TEMPDB → P1
+BACKUP → P1
+DEADLOCK → P1
+ALWAYS_ON → P1
+SQL_AGENT → P2
+INDEX → P2
+BLOCKING → P2
+
+Later, for disk space, we can calculate severity based on the actual percentage:
+<5%       P1 Emergency
+5–10%     P1 Critical
+10–15%    P2 High
+15–20%    P3 Warning
+>20%      Normal
+
+11. Step 6 — Teams routing
+Your existing Teams channels:
+GDS-DBA Alert Monitoring
+│
+├── Incident Alerts
+├── Job-Maintenance Alerts
+└── Disk Space Alerts
+
+Use:
+DISK_SPACE
+     ↓
+Disk Space Alerts
+
+SQL_AGENT
+     ↓
+Job-Maintenance Alerts
+
+INDEX
+     ↓
+Job-Maintenance Alerts
+
+SQL_LOG
+     ↓
+Incident Alerts
+
+TEMPDB
+     ↓
+Incident Alerts
+
+BACKUP
+     ↓
+Incident Alerts
+
+ALWAYS_ON
+     ↓
+Incident Alerts
+
+12. Teams message
+Instead of your current:
+Team Please verify the job...
+
+use:
+🔴 P2 — SQL JOB FAILURE
+
+Server:
+US01PC1EDMSQL01
+
+Environment:
+PROD
+
+Job:
+bp_olap_process_card_management_update_messages
+
+Alert Category:
+SQL_AGENT
+
+Source:
+SentryOne
+
+Detected:
+08-Oct-2026 12:25
+
+Status:
+🔴 FAILED
+
+DBA ACTION:
+1. Check SQL Agent job history
+2. Identify failed step
+3. Review error message
+4. Check blocking/resources
+5. Re-run after root-cause review
+
+Runbook:
+SQL Job Failure Runbook
+
+13. Disk alert message
+Your future Disk Space channel could show:
+🔴 P1 — DISK SPACE CRITICAL
+
+Server:
+SQLPROD01
+
+Environment:
+PROD
+
+Drive:
+D:
+
+Free Space:
+7.2%
+
+Category:
+DISK_SPACE
+
+Source:
+SentryOne
+
+DBA FIRST CHECKS:
+
+1. Identify largest files
+2. Check MDF/NDF growth
+3. Check LDF usage
+4. Check TempDB
+5. Check backup files
+6. Check index maintenance
+7. Check AG/replication
+
+⚠️ DO NOT SHRINK OR DELETE FILES
+WITHOUT ROOT-CAUSE ANALYSIS.
+
+Runbook:
+Drive Space Runbook
+
+14. The most important part
+You don't need to create a massive Power Automate flow.
+Your Excel becomes the configuration layer.
+Excel
+│
+├── ServerInventory
+│
+├── AlertRules
+│
+├── AlertRouting
+│
+└── IncidentHistory
+
+And Power Automate becomes the engine:
+OUTLOOK
+   ↓
+POWER AUTOMATE
+   ↓
+READ EXCEL
+   ↓
+IDENTIFY SERVER
+   ↓
+IDENTIFY ALERT
+   ↓
+IDENTIFY SEVERITY
+   ↓
+IDENTIFY CHANNEL
+   ↓
+TEAMS
+   ↓
+INCIDENT HISTORY
+
+Start small
+For the first test, use 3–5 real servers and only these three alert types:
+1. Disk Space
+2. Job Failure
+3. Index Job
+Once that works, we add Log Full, TempDB, Backup, Always On, Blocking, etc.
+Don't build all 15 alert types at once. That will make troubleshooting the Power Automate flow much harder.
