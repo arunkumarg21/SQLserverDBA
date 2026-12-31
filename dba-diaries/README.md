@@ -12,6 +12,7 @@ Each episode: conversation story, multiple scenarios, example solution, how to a
 - #6 Deadlock vs Blocking
 - #7 Lock Escalation — 5K rule
 - #8 RCSI — Readers Should Not Wait for Writers
+- #9 Parameter Sniffing — Same Procedure, 10 Seconds and 4 Hours
 
 ## Scenarios
 - scenarios/episode-02-log-growth-ag.md
@@ -21,6 +22,7 @@ Each episode: conversation story, multiple scenarios, example solution, how to a
 - scenarios/episode-06-deadlock-vs-blocking.md
 - scenarios/episode-07-lock-escalation.md
 - scenarios/episode-08-rcsi.md
+- scenarios/episode-09-parameter-sniffing.md
 
 ## Scripts
 - scripts/01-log-reuse-wait.sql
@@ -38,5 +40,7 @@ Each episode: conversation story, multiple scenarios, example solution, how to a
 - scripts/13-lock-escalation-xe.sql
 - scripts/14-rcsi-status-and-version-store.sql
 - scripts/15-rcsi-oldest-transactions-holding-versions.sql
+- scripts/16-parameter-sniffing-plan-cache-check.sql
+- scripts/17-parameter-sniffing-query-store-check.sql
 
 Diagnostic scripts only. Review before production. No server/customer names.
